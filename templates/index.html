@@ -635,13 +635,18 @@ function filterDiario() {
 // ── Eliminar línea ──
 async function deleteEntry(idx) {
   if (!confirm('¿Eliminar esta línea del diario?')) return;
-  const res = await fetch('/api/eliminar/' + idx, {method: 'DELETE'});
-  const data = await res.json();
-  if (data.ok) {
-    showToast('🗑 ' + data.msg);
-    location.reload();
-  } else {
-    showToast('⚠️ ' + data.error, true);
+  try {
+    const res = await fetch('/api/eliminar/' + idx, {method: 'DELETE'});
+    const data = await res.json();
+    if (data.ok) {
+      showToast('🗑 ' + data.msg);
+      location.reload();
+    } else {
+      showToast('⚠️ ' + (data.error || 'Error desconocido'), true);
+    }
+  } catch (err) {
+    console.error('Error al eliminar:', err);
+    showToast('⚠️ Error de conexión con el servidor', true);
   }
 }
 
@@ -671,7 +676,7 @@ function addLine() {
   const debe = parseFloat(document.getElementById('f-debe').value) || 0;
   const haber = parseFloat(document.getElementById('f-haber').value) || 0;
   if (!cuenta) { showToast('⚠️ Selecciona una cuenta', true); return; }
-  if (debe === 0 && haber === 0) { showToast('⚠️ Ingresa un monto', true); return; }
+  if (debe === 0 && haber === 0) { showToast('⚠️ Ingresa un monto en Debe o Haber', true); return; }
   if (debe > 0 && haber > 0) { showToast('⚠️ Solo Debe o Haber, no ambos', true); return; }
   pendingLines.push({cuenta, debe, haber});
   document.getElementById('f-cuenta').value = '';
@@ -679,6 +684,7 @@ function addLine() {
   document.getElementById('f-haber').value = '';
   document.getElementById('f-cuenta').focus();
   renderLines();
+  showToast('✅ Línea agregada: ' + cuenta);
 }
 
 function removeLine(i) { pendingLines.splice(i,1); renderLines(); }
@@ -713,18 +719,30 @@ function renderLines() {
 async function saveEntry() {
   const fecha = document.getElementById('f-fecha').value;
   if (!fecha) { showToast('⚠️ Selecciona fecha', true); return; }
-  const res = await fetch('/api/asiento', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({fecha, lineas: pendingLines})
-  });
-  const data = await res.json();
-  if (data.ok) {
-    showToast('✅ ' + data.msg);
-    closeModal();
-    location.reload();
-  } else {
-    showToast('⚠️ ' + data.error, true);
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true;
+  btn.textContent = '⏳ Guardando...';
+  try {
+    const res = await fetch('/api/asiento', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({fecha: fecha, lineas: pendingLines})
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast('✅ ' + data.msg);
+      closeModal();
+      setTimeout(() => location.reload(), 400);
+    } else {
+      showToast('⚠️ ' + (data.error || 'Error al guardar'), true);
+      btn.disabled = false;
+      btn.textContent = '💾 Guardar Asiento';
+    }
+  } catch (err) {
+    console.error('Error al guardar asiento:', err);
+    showToast('⚠️ Error de conexión. ¿Está corriendo el servidor?', true);
+    btn.disabled = false;
+    btn.textContent = '💾 Guardar Asiento';
   }
 }
 </script>

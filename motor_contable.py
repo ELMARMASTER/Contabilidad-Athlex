@@ -160,9 +160,10 @@ ASIENTOS_INICIALES = [
     {"fecha": "2026-01-30", "cuenta": "Inventarios",                   "parcial": "", "debe": "$500,000.00",    "haber": ""},
     {"fecha": "2026-01-30", "cuenta": "IVA por Acreditar",             "parcial": "", "debe": "$80,000.00",     "haber": ""},
     {"fecha": "2026-01-30", "cuenta": "Acreedores Diversos",           "parcial": "", "debe": "",               "haber": "$580,000.00"},
-    # Asiento 4
+    # Asiento 4 — Compra Eq. Cómputo (30% contado, 70% crédito)
     {"fecha": "2026-02-03", "cuenta": "Equipo de Cómputo",             "parcial": "", "debe": "$400,000.00",    "haber": ""},
     {"fecha": "2026-02-03", "cuenta": "IVA Acreditable",               "parcial": "", "debe": "$19,200.00",     "haber": ""},
+    {"fecha": "2026-02-03", "cuenta": "IVA por Acreditar",             "parcial": "", "debe": "$44,800.00",     "haber": ""},
     {"fecha": "2026-02-03", "cuenta": "Bancos",                        "parcial": "", "debe": "",               "haber": "$139,200.00"},
     {"fecha": "2026-02-03", "cuenta": "Acreedores Diversos",           "parcial": "", "debe": "",               "haber": "$324,800.00"},
     # Asiento 5
