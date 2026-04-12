@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ATHLEX S.A — Sistema Contable</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0d14;
+    --surface: #111520;
+    --surface2: #181e2e;
+    --border: #1e2840;
+    --accent: #4fffb0;
+    --accent2: #ff6b35;
+    --accent3: #5b8dee;
+    --gold: #f5c842;
+    --text: #e8eaf0;
+    --muted: #6b7694;
+    --danger: #ff4d6d;
+    --success: #4fffb0;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID NOISE OVERLAY */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 10%, rgba(75,255,176,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 90%, rgba(91,141,238,0.05) 0%, transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    padding: 0;
+  }
+
+  .sidebar-brand {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-tag {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  .brand-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .brand-period {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+  }
+
+  .nav-section {
+    padding: 16px 12px 8px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 0 12px;
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 3px;
+    text-align: left;
+  }
+
+  .nav-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(79,255,176,0.12) 0%, rgba(91,141,238,0.08) 100%);
+    color: var(--accent);
+    border: 1px solid rgba(79,255,176,0.2);
+  }
+
+  .nav-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    background: var(--surface2);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .nav-btn.active .nav-icon {
+    background: rgba(79,255,176,0.15);
+  }
+
+  .sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .kpi-mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .kpi-m {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .kpi-m-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-family: 'DM Mono', monospace; }
+  .kpi-m-val { font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 3px; font-family: 'DM Mono', monospace; }
+
+  /* ===== MAIN ===== */
+  .main {
+    margin-left: 260px;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  .topbar {
+    padding: 20px 36px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,13,20,0.8);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .page-subtitle { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0d14;
+  }
+  .btn-primary:hover { background: #3de89e; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(79,255,176,0.3); }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+  .btn-danger {
+    background: rgba(255,77,109,0.15);
+    color: var(--danger);
+    border: 1px solid rgba(255,77,109,0.2);
+  }
+  .btn-danger:hover { background: rgba(255,77,109,0.25); }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  /* ===== CONTENT ===== */
+  .content { padding: 32px 36px; }
+
+  /* PAGE SECTIONS */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ===== DASHBOARD ===== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .kpi-card:hover { transform: translateY(-2px); }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .kpi-card.orange::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .kpi-card.gold::before { background: linear-gradient(90deg, var(--gold), transparent); }
+
+  .kpi-icon { font-size: 22px; margin-bottom: 14px; }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; font-family: 'DM Mono', monospace; margin-bottom: 8px; }
+  .kpi-value { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; }
+  .kpi-card.green .kpi-value { color: var(--accent); }
+  .kpi-card.blue .kpi-value { color: var(--accent3); }
+  .kpi-card.orange .kpi-value { color: var(--accent2); }
+  .kpi-card.gold .kpi-value { color: var(--gold); }
+
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 6px; font-family: 'DM Mono', monospace; }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .card-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--text);
+  }
+
+  .card-body { padding: 0; }
+
+  /* ===== TABLES ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    background: var(--surface2);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(30,40,64,0.5);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  tbody tr:last-child { border-bottom: none; }
+
+  td {
+    padding: 11px 16px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+  }
+
+  .td-label { font-family: 'Syne', sans-serif; font-size: 13px; color: var(--text); }
+  .td-green { color: var(--accent); }
+  .td-red { color: var(--danger); }
+  .td-blue { color: var(--accent3); }
+  .td-gold { color: var(--gold); }
+  .td-muted { color: var(--muted); }
+  .td-bold { font-weight: 700; }
+
+  /* total rows */
+  tr.total-row td {
+    background: rgba(79,255,176,0.05);
+    border-top: 1px solid rgba(79,255,176,0.2);
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  tr.subtotal-row td {
+    background: rgba(91,141,238,0.04);
+    color: var(--accent3);
+    font-weight: 600;
+    font-style: italic;
+  }
+
+  /* ===== FORM ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 24px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.span2 { grid-column: span 2; }
+  .form-group.span3 { grid-column: span 3; }
+
+  label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,255,176,0.08);
+  }
+
+  select option { background: var(--surface2); }
+
+  .form-actions {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* ===== BADGES ===== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .badge-green { background: rgba(79,255,176,0.12); color: var(--accent); }
+  .badge-red { background: rgba(255,77,109,0.12); color: var(--danger); }
+  .badge-blue { background: rgba(91,141,238,0.12); color: var(--accent3); }
+  .badge-gold { background: rgba(245,200,66,0.12); color: var(--gold); }
+  .badge-orange { background: rgba(255,107,53,0.12); color: var(--accent2); }
+
+  /* ===== BALANCE SHEET ===== */
+  .balance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .balance-col {
+    padding: 24px;
+  }
+
+  .balance-col:first-child { border-right: 1px solid var(--border); }
+
+  .balance-section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .balance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    border-bottom: 1px solid rgba(30,40,64,0.3);
+  }
+
+  .balance-row.indent { padding-left: 16px; color: var(--muted); font-size: 12px; }
+  .balance-row.subtotal { color: var(--accent3); font-weight: 600; border-top: 1px solid var(--border); margin-top: 4px; }
+  .balance-row.total { color: var(--accent); font-weight: 700; font-size: 14px; border-top: 2px solid rgba(79,255,176,0.4); margin-top: 8px; padding-top: 12px; }
+  .balance-row.section-header { color: var(--gold); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; background: rgba(245,200,66,0.04); padding: 8px 0; border-radius: 4px; margin-top: 12px; }
+
+  .neg { color: var(--danger) !important; }
+
+  /* ===== MAYOR GRID ===== */
+  .mayor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 24px;
+  }
+
+  .mayor-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .mayor-card:hover { transform: translateY(-2px); border-color: rgba(79,255,176,0.2); }
+
+  .mayor-card-head {
+    padding: 12px 14px;
+    background: rgba(79,255,176,0.06);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mayor-card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .mayor-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 0;
+  }
+
+  .mayor-col-header {
+    padding: 6px 12px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .mayor-col-header:first-child { border-right: 1px solid var(--border); }
+
+  .mayor-entry {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mayor-cell {
+    padding: 5px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(30,40,64,0.3);
+  }
+
+  .mayor-cell:first-child { border-right: 1px solid var(--border); color: var(--accent); }
+  .mayor-cell:last-child { color: var(--danger); }
+
+  .mayor-totals {
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.02);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .mayor-total-item { font-family: 'DM Mono', monospace; font-size: 10px; }
+  .mayor-total-label { color: var(--muted); font-size: 9px; }
+  .mayor-saldo {
+    padding: 6px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 380px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ===== SEARCH BAR ===== */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .search-bar input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+  }
+
+  /* ===== ESTADO RESULTADOS ===== */
+  .er-section { margin-bottom: 8px; }
+  .er-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(30,40,64,0.3);
+  }
+  .er-row.indent1 { padding-left: 40px; color: var(--muted); font-size: 12px; }
+  .er-row.indent2 { padding-left: 56px; color: var(--muted); font-size: 12px; }
+  .er-row.header { background: rgba(245,200,66,0.06); color: var(--gold); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; padding: 10px 24px; }
+  .er-row.subtotal { color: var(--accent3); font-weight: 600; background: rgba(91,141,238,0.04); }
+  .er-row.total { color: var(--accent); font-weight: 700; font-size: 15px; background: rgba(79,255,176,0.05); border-top: 1px solid rgba(79,255,176,0.3); padding: 12px 24px; }
+  .er-row.loss { color: var(--danger); font-weight: 700; font-size: 15px; background: rgba(255,77,109,0.05); border-top: 1px solid rgba(255,77,109,0.3); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 720px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: fadeIn 0.25s ease;
+  }
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 20px; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; transition: color 0.2s; }
+  .modal-close:hover { color: var(--danger); }
+
+  /* STATS BAR */
+  .stats-strip {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-item {
+    flex: 1;
+    padding: 16px 20px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-family: 'DM Mono', monospace; }
+  .stat-val { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 700; margin-top: 4px; }
+
+  /* PROGRESS */
+  .progress-bar { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent3)); transition: width 0.5s ease; }
+
+  /* ASIENTO LINES TABLE */
+  #asiento-lines-table { margin-top: 12px; }
+  #asiento-lines-table th { font-size: 9px; padding: 8px 10px; }
+  #asiento-lines-table td { padding: 8px 10px; font-size: 11px; }
+  .asiento-summary {
+    padding: 12px 24px;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+  .asiento-summary .label { color: var(--muted); }
+  .asiento-summary .val { font-weight: 700; }
+  .asiento-summary .balanced { color: var(--accent); }
+  .asiento-summary .unbalanced { color: var(--danger); }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .mayor-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-tag">Sistema Contable</div>
+    <div class="brand-name">ATHLEX S.A</div>
+    <div class="brand-period">Ene 23 – Mar 31, 2026</div>
+  </div>
+
+  <nav class="nav-section">
+    <div class="nav-label">Módulos</div>
+    <button class="nav-btn active" onclick="nav('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </button>
+    <button class="nav-btn" onclick="nav('diario')">
+      <span class="nav-icon">📒</span> Libro Diario
+    </button>
+    <button class="nav-btn" onclick="nav('mayor')">
+      <span class="nav-icon">📚</span> Libro Mayor
+    </button>
+    <button class="nav-btn" onclick="nav('balanza')">
+      <span class="nav-icon">⚖️</span> Balanza de Comprobación
+    </button>
+    <button class="nav-btn" onclick="nav('resultados')">
+      <span class="nav-icon">📈</span> Estado de Resultados
+    </button>
+    <button class="nav-btn" onclick="nav('situacion')">
+      <span class="nav-icon">🏛️</span> Situación Financiera
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="kpi-mini">
+      <div class="kpi-m">
+        <div class="kpi-m-label">Activo</div>
+        <div class="kpi-m-val" id="sidebar-activo">$0</div>
+      </div>
+      <div class="kpi-m">
+        <div class="kpi-m-label">Utilidad</div>
+        <div class="kpi-m-val" id="sidebar-utilidad">$0</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ========== DASHBOARD ========== -->
+  <div class="page active" id="page-dashboard">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Dashboard General</div>
+        <div class="page-subtitle">Resumen ejecutivo · ATHLEX S.A · Q1 2026</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="exportCSV()">⬇ Exportar CSV</button>
+        <button class="btn btn-primary" onclick="printPage()">🖨 Imprimir</button>
+      </div>
+    </div>
+
+    <div class="content" id="dashboard-content">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <!-- ========== LIBRO DIARIO ========== -->
+  <div class="page" id="page-diario">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Libro Diario</div>
+        <div class="page-subtitle">ATHLEX S.A · 23 Ene – 31 Mar 2026</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="filterDiario()">🔍 Filtrar</button>
+        <button class="btn btn-primary" onclick="openAsientoModal()">+ Nuevo Asiento</button>
+      </div>
+    </div>
+
+    <div class="stats-strip" id="diario-stats">
+      <!-- Rendered by JS -->
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="search-diario" placeholder="Buscar por cuenta, fecha o monto…" oninput="searchDiario(this.value)"/>
+      <select id="filter-fecha" onchange="searchDiario(document.getElementById('search-diario').value)">
+        <option value="">Todas las fechas</option>
+      </select>
+    </div>
+
+    <div class="card" style="margin:0;border-radius:0;border-top:none;">
+      <div class="card-body">
+        <table id="tabla-diario">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Fecha</th>
+              <th>Cuenta</th>
+              <th>Parcial</th>
+              <th>Debe</th>
+              <th>Haber</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="diario-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== LIBRO MAYOR ========== -->
+  <div class="page" id="page-mayor">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Libro Mayor</div>
+        <div class="page-subtitle">Cuentas T con movimientos y saldos</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="exportCSV()">⬇ Exportar</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="mayor-grid" id="mayor-grid"></div>
+    </div>
+  </div>
+
+  <!-- ========== BALANZA ========== -->
+  <div class="page" id="page-balanza">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Balanza de Comprobación</div>
+        <div class="page-subtitle">General · 23 Ene – 31 Mar 2026</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="printPage()">🖨 Imprimir</button>
+      </div>
+    </div>
+
+    <div class="stats-strip" id="balanza-stats">
+      <!-- Rendered by JS -->
+    </div>
+
+    <div class="card" style="margin:0;border-top:none;border-radius:0;">
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Cuenta</th>
+              <th>Mov. Deudor</th>
+              <th>Mov. Acreedor</th>
+              <th>Saldo Deudor</th>
+              <th>Saldo Acreedor</th>
+            </tr>
+          </thead>
+          <tbody id="balanza-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ESTADO RESULTADOS ========== -->
+  <div class="page" id="page-resultados">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Estado de Resultados</div>
+        <div class="page-subtitle">ATHLEX S.A · 23 Ene – 31 Mar 2026</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="printPage()">🖨 Imprimir</button>
+      </div>
+    </div>
+    <div class="content" style="max-width:760px;">
+      <div class="card">
+        <div class="card-header" style="background:rgba(245,200,66,0.05);">
+          <span class="card-title" style="font-family:'DM Serif Display',serif;font-size:20px;">Estado de Resultados</span>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">23 Enero – 31 Marzo 2026</span>
+        </div>
+        <div class="card-body" id="er-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SITUACIÓN FINANCIERA ========== -->
+  <div class="page" id="page-situacion">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Estado de Situación Financiera</div>
+        <div class="page-subtitle">Balance General · ATHLEX S.A · Mar 31, 2026</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="printPage()">🖨 Imprimir</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="card-header" style="background:rgba(91,141,238,0.05);">
+          <span class="card-title" style="font-family:'DM Serif Display',serif;font-size:20px;">Balance General</span>
+          <span class="badge badge-green" id="balance-badge">Ecuación Contable ✓</span>
+        </div>
+        <div class="card-body">
+          <div class="balance-grid" id="balance-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL NUEVO ASIENTO -->
+<div class="modal-overlay" id="modal-asiento">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nuevo Asiento Contable</div>
+      <button class="modal-close" onclick="closeModal('modal-asiento')">✕</button>
+    </div>
+    <div style="padding:20px 24px 0;">
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>Fecha del Asiento</label>
+        <input type="date" id="f-fecha" value="2026-03-31"/>
+      </div>
+    </div>
+    <div style="padding:0 24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <label style="margin:0;">Líneas del asiento</label>
+      </div>
+      <div class="form-grid" style="padding:0;gap:10px;">
+        <div class="form-group">
+          <label>Cuenta</label>
+          <select id="f-cuenta">
+            <option value="">— Seleccionar —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Debe ($)</label>
+          <input type="number" id="f-debe" placeholder="0.00" step="0.01" min="0"/>
+        </div>
+        <div class="form-group">
+          <label>Haber ($)</label>
+          <input type="number" id="f-haber" placeholder="0.00" step="0.01" min="0"/>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-ghost" onclick="addLineToEntry()" style="width:100%;justify-content:center;">+ Agregar Línea al Asiento</button>
+      </div>
+      <div id="asiento-lines-container" style="margin-top:16px;"></div>
+    </div>
+    <div class="asiento-summary" id="asiento-summary" style="display:none;">
+      <div><span class="label">Debe Total: </span><span class="val" id="sum-debe">$0.00</span></div>
+      <div><span class="label">Haber Total: </span><span class="val" id="sum-haber">$0.00</span></div>
+      <div id="balance-status"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-asiento')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-guardar-asiento" onclick="saveFullEntry()" disabled>💾 Guardar Asiento</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ <span id="toast-msg">Operación exitosa</span></div>
+
+<script>
+// ========================================================
+// ATHLEX S.A — MOTOR CONTABLE INTEGRAL
+// Todos los módulos se recalculan desde diarioData
+// ========================================================
+
+// ===== CATÁLOGO DE CUENTAS =====
+// Cada cuenta tiene: tipo, naturaleza (deudora/acreedora), clasificación para estados financieros
+const CATALOGO = {
+  'Caja':                            { tipo:'Activo', nat:'D', clasif:'circulante' },
+  'Bancos':                          { tipo:'Activo', nat:'D', clasif:'circulante' },
+  'Clientes':                        { tipo:'Activo', nat:'D', clasif:'circulante' },
+  'Inventarios':                     { tipo:'Activo', nat:'D', clasif:'circulante' },
+  'Papelería y útiles':              { tipo:'Activo', nat:'D', clasif:'circulante' },
+  'IVA Acreditable':                 { tipo:'Activo', nat:'D', clasif:'circulante' },
+  'IVA por Acreditar':               { tipo:'Activo', nat:'D', clasif:'circulante' },
+  'Terrenos':                        { tipo:'Activo', nat:'D', clasif:'no_circulante' },
+  'Edificios':                       { tipo:'Activo', nat:'D', clasif:'no_circulante' },
+  'Mobiliario y Equipo':             { tipo:'Activo', nat:'D', clasif:'no_circulante' },
+  'Equipo de Cómputo':               { tipo:'Activo', nat:'D', clasif:'no_circulante' },
+  'Equipo de Transporte':            { tipo:'Activo', nat:'D', clasif:'no_circulante' },
+  'Gastos de Constitución':          { tipo:'Activo', nat:'D', clasif:'diferido' },
+  'Gastos de Instalación':           { tipo:'Activo', nat:'D', clasif:'diferido' },
+  'Rentas pagadas por anticipado':   { tipo:'Activo', nat:'D', clasif:'diferido' },
+  'Proveedores':                     { tipo:'Pasivo', nat:'A', clasif:'corto_plazo' },
+  'Acreedores Diversos':             { tipo:'Pasivo', nat:'A', clasif:'corto_plazo' },
+  'Anticipo de Clientes':            { tipo:'Pasivo', nat:'A', clasif:'corto_plazo' },
+  'IVA Trasladado':                  { tipo:'Pasivo', nat:'A', clasif:'corto_plazo' },
+  'IVA por Trasladar':               { tipo:'Pasivo', nat:'A', clasif:'corto_plazo' },
+  'Capital Social':                  { tipo:'Capital', nat:'A', clasif:'capital' },
+  'Ventas':                          { tipo:'Ingreso', nat:'A', clasif:'ingreso' },
+  'Dev. sobre Ventas':               { tipo:'Contra-Ingreso', nat:'D', clasif:'contra_ingreso' },
+  'Desc. sobre Ventas':              { tipo:'Contra-Ingreso', nat:'D', clasif:'contra_ingreso' },
+  'Compras':                         { tipo:'Costo', nat:'D', clasif:'costo' },
+  'Gastos de Compra':                { tipo:'Costo', nat:'D', clasif:'costo' },
+  'Desc. sobre Compras':             { tipo:'Contra-Costo', nat:'A', clasif:'contra_costo' },
+  'Dev. sobre Compras':              { tipo:'Contra-Costo', nat:'A', clasif:'contra_costo' },
+  'Gastos de Venta':                 { tipo:'Gasto', nat:'D', clasif:'gasto_venta' },
+  'Gastos de Administración':        { tipo:'Gasto', nat:'D', clasif:'gasto_admin' },
+  'Dep. Acum. Edificios':            { tipo:'Contra-Activo', nat:'A', clasif:'dep_no_circulante', contra:'Edificios' },
+  'Dep. Acum. Mobiliario':           { tipo:'Contra-Activo', nat:'A', clasif:'dep_no_circulante', contra:'Mobiliario y Equipo' },
+  'Dep. Acum. Eq. Cómputo':         { tipo:'Contra-Activo', nat:'A', clasif:'dep_no_circulante', contra:'Equipo de Cómputo' },
+  'Dep. Acum. Eq. Transporte':      { tipo:'Contra-Activo', nat:'A', clasif:'dep_no_circulante', contra:'Equipo de Transporte' },
+  'Amort. Acum. Gtos. Instalación': { tipo:'Contra-Activo', nat:'A', clasif:'dep_diferido', contra:'Gastos de Instalación' },
+  'Amort. Acum. Gtos. Constitución':{ tipo:'Contra-Activo', nat:'A', clasif:'dep_diferido', contra:'Gastos de Constitución' },
+};
+
+// Normalize account names for matching (handle abbreviations in journal entries)
+function normalizeAccount(name) {
+  const n = name.trim();
+  const map = {
+    'Equipo de cómputo': 'Equipo de Cómputo',
+    'Equipo de transporte': 'Equipo de Transporte',
+    'Mobiliario y equipo': 'Mobiliario y Equipo',
+    'Capital social': 'Capital Social',
+    'IVA acreditable': 'IVA Acreditable',
+    'IVA Acreditable': 'IVA Acreditable',
+    'IVA Por acreditar': 'IVA por Acreditar',
+    'IVA X Acreditar': 'IVA por Acreditar',
+    'IVA por acreditar': 'IVA por Acreditar',
+    'Acreedores': 'Acreedores Diversos',
+    'Anticipo Clientes': 'Anticipo de Clientes',
+    'Anticipo de clientes': 'Anticipo de Clientes',
+    'IVA trasladado': 'IVA Trasladado',
+    'IVA X trasladar': 'IVA por Trasladar',
+    'IVA X Trasladar': 'IVA por Trasladar',
+    'IVA por trasladar': 'IVA por Trasladar',
+    'Gastos de ventas': 'Gastos de Venta',
+    'Gastos de venta': 'Gastos de Venta',
+    'Rentas pag. por ant.': 'Rentas pagadas por anticipado',
+    'Rentas pagadas por ant.': 'Rentas pagadas por anticipado',
+    'Gastos de Admon.': 'Gastos de Administración',
+    'Gastos de admon.': 'Gastos de Administración',
+    'Gastos de instalación': 'Gastos de Instalación',
+    'Dep. Acum de Mob.': 'Dep. Acum. Mobiliario',
+    'Dep. Acum Mob.': 'Dep. Acum. Mobiliario',
+    'Dep. Acum. Mob.': 'Dep. Acum. Mobiliario',
+    'Dep. Acum de Eq. T': 'Dep. Acum. Eq. Transporte',
+    'Dep. Acum Eq. T': 'Dep. Acum. Eq. Transporte',
+    'Dep. Acum Eq. Cómp.': 'Dep. Acum. Eq. Cómputo',
+    'Dep. Acum. Eq. Cómp.': 'Dep. Acum. Eq. Cómputo',
+    'Dep. Acum Edificios': 'Dep. Acum. Edificios',
+    'Amort. Acum Gtos Ins.': 'Amort. Acum. Gtos. Instalación',
+    'Amort. Acum. Gtos Ins.': 'Amort. Acum. Gtos. Instalación',
+    'Amort. Acum. Gtos. Ins.': 'Amort. Acum. Gtos. Instalación',
+    'Dev. s/vtas': 'Dev. sobre Ventas',
+    'Dev. s/Vtas': 'Dev. sobre Ventas',
+    'Desc/vtas': 'Desc. sobre Ventas',
+    'Desc/Vtas': 'Desc. sobre Ventas',
+    'Desc/compras': 'Desc. sobre Compras',
+    'Desc/Compras': 'Desc. sobre Compras',
+    'Gastos de Compra': 'Gastos de Compra',
+    'Sueldo': null, // partial detail, skip
+    'Internet': null, // partial detail, skip
+  };
+  if (map.hasOwnProperty(n)) return map[n];
+  if (CATALOGO[n]) return n;
+  // Fuzzy match
+  for (const key of Object.keys(CATALOGO)) {
+    if (key.toLowerCase() === n.toLowerCase()) return key;
+  }
+  return n;
+}
+
+// ===== FUENTE UNICA DE VERDAD: diarioData =====
+// Each entry: { fecha, cuenta, parcial, debe, haber }
+// debe & haber are strings like "$50,000.00" or "" 
+const diarioData = [
+  {fecha:'2026-01-23',cuenta:'Caja',parcial:'',debe:'$50,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Bancos',parcial:'',debe:'$750,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Inventarios',parcial:'',debe:'$3,000,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Papelería y útiles',parcial:'',debe:'$5,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Gastos de Constitución',parcial:'',debe:'$100,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Gastos de Instalación',parcial:'',debe:'$300,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Rentas pagadas por anticipado',parcial:'',debe:'$20,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Terrenos',parcial:'',debe:'$3,000,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Edificios',parcial:'',debe:'$5,000,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Mobiliario y Equipo',parcial:'',debe:'$500,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Equipo de Cómputo',parcial:'',debe:'$800,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Equipo de Transporte',parcial:'',debe:'$3,000,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Capital Social',parcial:'',debe:'',haber:'$16,525,000.00'},
+  // Asiento 2
+  {fecha:'2026-01-23',cuenta:'Equipo de Cómputo',parcial:'',debe:'$250,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'IVA Acreditable',parcial:'',debe:'$40,000.00',haber:''},
+  {fecha:'2026-01-23',cuenta:'Bancos',parcial:'',debe:'',haber:'$290,000.00'},
+  // Asiento 3
+  {fecha:'2026-01-30',cuenta:'Inventarios',parcial:'',debe:'$500,000.00',haber:''},
+  {fecha:'2026-01-30',cuenta:'IVA por Acreditar',parcial:'',debe:'$80,000.00',haber:''},
+  {fecha:'2026-01-30',cuenta:'Acreedores Diversos',parcial:'',debe:'',haber:'$580,000.00'},
+  // Asiento 4
+  {fecha:'2026-02-03',cuenta:'Equipo de Cómputo',parcial:'',debe:'$400,000.00',haber:''},
+  {fecha:'2026-02-03',cuenta:'IVA Acreditable',parcial:'',debe:'$19,200.00',haber:''},
+  {fecha:'2026-02-03',cuenta:'Bancos',parcial:'',debe:'',haber:'$139,200.00'},
+  {fecha:'2026-02-03',cuenta:'Acreedores Diversos',parcial:'',debe:'',haber:'$324,800.00'},
+  // Asiento 5
+  {fecha:'2026-02-06',cuenta:'Bancos',parcial:'',debe:'$371,200.00',haber:''},
+  {fecha:'2026-02-06',cuenta:'Anticipo de Clientes',parcial:'',debe:'',haber:'$320,000.00'},
+  {fecha:'2026-02-06',cuenta:'IVA Trasladado',parcial:'',debe:'',haber:'$51,200.00'},
+  // Asiento 6
+  {fecha:'2026-02-27',cuenta:'Gastos de Venta',parcial:'',debe:'$10,000.00',haber:''},
+  {fecha:'2026-02-27',cuenta:'Rentas pagadas por anticipado',parcial:'',debe:'',haber:'$10,000.00'},
+  {fecha:'2026-02-27',cuenta:'Gastos de Administración',parcial:'',debe:'$2,000.00',haber:''},
+  {fecha:'2026-02-27',cuenta:'Papelería y útiles',parcial:'',debe:'',haber:'$2,000.00'},
+  // Asiento 7
+  {fecha:'2026-03-04',cuenta:'Clientes',parcial:'',debe:'$556,800.00',haber:''},
+  {fecha:'2026-03-04',cuenta:'Anticipo de Clientes',parcial:'',debe:'$320,000.00',haber:''},
+  {fecha:'2026-03-04',cuenta:'IVA Trasladado',parcial:'',debe:'$51,200.00',haber:''},
+  {fecha:'2026-03-04',cuenta:'Ventas',parcial:'',debe:'',haber:'$800,000.00'},
+  {fecha:'2026-03-04',cuenta:'IVA por Trasladar',parcial:'',debe:'',haber:'$128,000.00'},
+  // Asiento 8 - Depreciaciones
+  {fecha:'2026-03-06',cuenta:'Gastos de Administración',parcial:'',debe:'$68,966.00',haber:''},
+  {fecha:'2026-03-06',cuenta:'Gastos de Venta',parcial:'',debe:'$58,333.00',haber:''},
+  {fecha:'2026-03-06',cuenta:'Dep. Acum. Edificios',parcial:'',debe:'',haber:'$20,833.00'},
+  {fecha:'2026-03-06',cuenta:'Dep. Acum. Mobiliario',parcial:'',debe:'',haber:'$4,166.00'},
+  {fecha:'2026-03-06',cuenta:'Dep. Acum. Eq. Transporte',parcial:'',debe:'',haber:'$62,300.00'},
+  {fecha:'2026-03-06',cuenta:'Amort. Acum. Gtos. Instalación',parcial:'',debe:'',haber:'$2,500.00'},
+  {fecha:'2026-03-06',cuenta:'Dep. Acum. Eq. Cómputo',parcial:'',debe:'',haber:'$37,500.00'},
+  // Asiento 9 - Compras
+  {fecha:'2026-03-13',cuenta:'Compras',parcial:'',debe:'$100,000.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'IVA Acreditable',parcial:'',debe:'$16,000.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'Bancos',parcial:'',debe:'',haber:'$116,000.00'},
+  // Asiento 10 - Compras crédito
+  {fecha:'2026-03-13',cuenta:'Compras',parcial:'',debe:'$10,000.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'IVA por Acreditar',parcial:'',debe:'$1,600.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'Proveedores',parcial:'',debe:'',haber:'$11,600.00'},
+  // Asiento 11 - Venta crédito
+  {fecha:'2026-03-13',cuenta:'Clientes',parcial:'',debe:'$115,000.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'Ventas',parcial:'',debe:'',haber:'$99,137.94'},
+  {fecha:'2026-03-13',cuenta:'IVA por Trasladar',parcial:'',debe:'',haber:'$15,862.06'},
+  // Asiento 12 - Gastos de compra
+  {fecha:'2026-03-13',cuenta:'Gastos de Compra',parcial:'',debe:'$15,000.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'IVA Acreditable',parcial:'',debe:'$2,400.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'Bancos',parcial:'',debe:'',haber:'$10,000.00'},
+  {fecha:'2026-03-13',cuenta:'Proveedores',parcial:'',debe:'',haber:'$7,400.00'},
+  // Asiento 13 - Dev sobre ventas
+  {fecha:'2026-03-13',cuenta:'Dev. sobre Ventas',parcial:'',debe:'$1,293.10',haber:''},
+  {fecha:'2026-03-13',cuenta:'IVA por Trasladar',parcial:'',debe:'$206.90',haber:''},
+  {fecha:'2026-03-13',cuenta:'Bancos',parcial:'',debe:'',haber:'$1,500.00'},
+  // Asiento 14 - Desc sobre ventas
+  {fecha:'2026-03-13',cuenta:'Desc. sobre Ventas',parcial:'',debe:'$1,000.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'IVA Trasladado',parcial:'',debe:'$160.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'Bancos',parcial:'',debe:'',haber:'$1,160.00'},
+  // Asiento 15 - Gastos de venta
+  {fecha:'2026-03-13',cuenta:'Gastos de Venta',parcial:'',debe:'$10,000.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'Bancos',parcial:'',debe:'',haber:'$10,000.00'},
+  // Asiento 16 - Desc sobre compras
+  {fecha:'2026-03-13',cuenta:'Bancos',parcial:'',debe:'$2,000.00',haber:''},
+  {fecha:'2026-03-13',cuenta:'Desc. sobre Compras',parcial:'',debe:'',haber:'$1,724.14'},
+  {fecha:'2026-03-13',cuenta:'IVA Acreditable',parcial:'',debe:'',haber:'$275.86'},
+];
+
+// ===== UTILITY: Parse currency string to number =====
+function parseMoney(s) {
+  if (!s || s === '—' || s === '') return 0;
+  return parseFloat(s.replace(/[$,]/g, '')) || 0;
+}
+
+function fmtMoney(n) {
+  if (n === 0) return '$0.00';
+  return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtMoneyShort(n) {
+  const abs = Math.abs(n);
+  if (abs >= 1000000) return '$' + (abs/1000000).toFixed(1) + 'M';
+  if (abs >= 1000) return '$' + (abs/1000).toFixed(0) + 'K';
+  return fmtMoney(n);
+}
+
+// ===== MOTOR CONTABLE: Recalcular todo desde diarioData =====
+function recalcAll() {
+  const ledger = computeLedger();
+  const resultados = computeResultados(ledger);
+  renderDashboard(ledger, resultados);
+  renderDiario(diarioData);
+  renderMayor(ledger);
+  renderBalanza(ledger);
+  renderResultados(resultados);
+  renderBalance(ledger, resultados);
+  updateSidebar(ledger, resultados);
+  updateDiarioStats();
+  updateBalanzaStats(ledger);
+  updateDateFilter();
+}
+
+// ===== COMPUTE LEDGER (Libro Mayor) from diarioData =====
+function computeLedger() {
+  const ledger = {}; // { accountName: { debe: [amounts], haber: [amounts], totalDebe, totalHaber, saldoD, saldoA } }
+  
+  diarioData.forEach((entry, idx) => {
+    const acct = normalizeAccount(entry.cuenta);
+    if (!acct) return; // skip partial details like "Sueldo", "Internet"
+    
+    if (!ledger[acct]) {
+      ledger[acct] = { debeEntries: [], haberEntries: [], totalDebe: 0, totalHaber: 0 };
+    }
+    
+    const d = parseMoney(entry.debe);
+    const h = parseMoney(entry.haber);
+    
+    if (d > 0) {
+      ledger[acct].debeEntries.push({ amount: d, idx: idx + 1 });
+      ledger[acct].totalDebe += d;
+    }
+    if (h > 0) {
+      ledger[acct].haberEntries.push({ amount: h, idx: idx + 1 });
+      ledger[acct].totalHaber += h;
+    }
+  });
+
+  // Calculate saldos based on naturaleza
+  for (const [acct, data] of Object.entries(ledger)) {
+    const info = CATALOGO[acct];
+    const diff = data.totalDebe - data.totalHaber;
+    if (!info) {
+      // Unknown account: assume deudora nature
+      data.saldoD = diff > 0 ? diff : 0;
+      data.saldoA = diff < 0 ? Math.abs(diff) : 0;
+    } else if (info.nat === 'D') {
+      // Naturaleza deudora: saldo = Debe - Haber
+      data.saldoD = diff > 0 ? diff : 0;
+      data.saldoA = diff < 0 ? Math.abs(diff) : 0;
+    } else {
+      // Naturaleza acreedora: saldo = Haber - Debe
+      const diff2 = data.totalHaber - data.totalDebe;
+      data.saldoD = diff2 < 0 ? Math.abs(diff2) : 0;
+      data.saldoA = diff2 > 0 ? diff2 : 0;
+    }
+  }
+
+  return ledger;
+}
+
+// Get saldo of an account (positive = what it actually is)
+function getSaldo(ledger, acct) {
+  if (!ledger[acct]) return 0;
+  const d = ledger[acct];
+  return d.saldoD - d.saldoA;
+}
+
+function getSaldoAbs(ledger, acct) {
+  if (!ledger[acct]) return 0;
+  const d = ledger[acct];
+  const info = CATALOGO[acct];
+  if (!info) return d.saldoD || d.saldoA;
+  if (info.nat === 'D') return d.saldoD > 0 ? d.saldoD : -d.saldoA;
+  else return d.saldoA > 0 ? d.saldoA : -d.saldoD;
+}
+
+// ===== COMPUTE ESTADO DE RESULTADOS =====
+function computeResultados(ledger) {
+  const get = (acct) => {
+    if (!ledger[acct]) return 0;
+    return ledger[acct].saldoD + ledger[acct].saldoA; // take the nonzero saldo
+  };
+  
+  const ventas = get('Ventas');
+  const devVentas = get('Dev. sobre Ventas');
+  const descVentas = get('Desc. sobre Ventas');
+  const totalDeducciones = devVentas + descVentas;
+  const ventasNetas = ventas - totalDeducciones;
+  
+  // Costo de ventas simple (Compras + Gastos de Compra - Desc. sobre compras)
+  const compras = get('Compras');
+  const gastosCompra = get('Gastos de Compra');
+  const descCompras = get('Desc. sobre Compras');
+  const devCompras = get('Dev. sobre Compras');
+  const comprasTotales = compras + gastosCompra;
+  const comprasNetas = comprasTotales - descCompras - devCompras;
+  
+  // Using Inventario Inicial - Inventario Final concept
+  const invInicial = 3500000;
+  const invFinal = 3200000;
+  const totalMercancias = invInicial + comprasNetas;
+  const costoVentas = totalMercancias - invFinal;
+  
+  const utilidadBruta = ventasNetas - costoVentas;
+  
+  const gastosVenta = get('Gastos de Venta');
+  const gastosAdmin = get('Gastos de Administración');
+  const totalGastosOperacion = gastosVenta + gastosAdmin;
+  
+  const utilidadOperacion = utilidadBruta - totalGastosOperacion;
+  
+  return {
+    ventas, devVentas, descVentas, totalDeducciones, ventasNetas,
+    invInicial, invFinal, compras, gastosCompra, descCompras, devCompras,
+    comprasTotales, comprasNetas, totalMercancias, costoVentas,
+    utilidadBruta, gastosVenta, gastosAdmin, totalGastosOperacion, utilidadOperacion
+  };
+}
+
+// ===== NAV =====
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ===== FORMAT FECHA =====
+function formatFecha(f) {
+  const d = new Date(f + 'T12:00:00');
+  return d.toLocaleDateString('es-MX', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+// ===== UPDATE DATE FILTER =====
+function updateDateFilter() {
+  const select = document.getElementById('filter-fecha');
+  const dates = [...new Set(diarioData.map(r => r.fecha))].sort();
+  const currentVal = select.value;
+  select.innerHTML = '<option value="">Todas las fechas</option>';
+  dates.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d;
+    opt.textContent = formatFecha(d);
+    select.appendChild(opt);
+  });
+  select.value = currentVal;
+}
+
+// ===== RENDER DIARIO =====
+function renderDiario(data) {
+  const tbody = document.getElementById('diario-body');
+  if (!data || !data.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px;">Sin resultados</td></tr>';
+    return;
+  }
+  
+  let totalDebe = 0, totalHaber = 0;
+  data.forEach(r => {
+    totalDebe += parseMoney(r.debe);
+    totalHaber += parseMoney(r.haber);
+  });
+  
+  tbody.innerHTML = data.map((r, i) => {
+    // Find original index for deletion
+    const origIdx = diarioData.indexOf(r);
+    return `
+    <tr>
+      <td class="td-muted">${i+1}</td>
+      <td><span class="badge badge-blue">${formatFecha(r.fecha)}</span></td>
+      <td class="td-label">${r.cuenta}</td>
+      <td class="td-muted">${r.parcial || '—'}</td>
+      <td class="${r.debe ? 'td-green' : 'td-muted'}">${r.debe || '—'}</td>
+      <td class="${r.haber ? 'td-red' : 'td-muted'}">${r.haber || '—'}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteAsiento(${origIdx})">✕</button>
+      </td>
+    </tr>
+  `;}).join('') + `
+    <tr class="total-row">
+      <td colspan="4" style="text-align:right;font-weight:700;letter-spacing:1px;">SUMAS TOTALES</td>
+      <td>${fmtMoney(totalDebe)}</td>
+      <td>${fmtMoney(totalHaber)}</td>
+      <td></td>
+    </tr>
+  `;
+}
+
+function updateDiarioStats() {
+  let totalDebe = 0, totalHaber = 0;
+  diarioData.forEach(r => {
+    totalDebe += parseMoney(r.debe);
+    totalHaber += parseMoney(r.haber);
+  });
+  const balanced = Math.abs(totalDebe - totalHaber) < 0.01;
+  
+  document.getElementById('diario-stats').innerHTML = `
+    <div class="stat-item">
+      <div class="stat-label">Total Asientos</div>
+      <div class="stat-val" style="color:var(--accent);">${diarioData.length}</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Suma Debe</div>
+      <div class="stat-val" style="color:var(--accent3);">${fmtMoney(totalDebe)}</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Suma Haber</div>
+      <div class="stat-val" style="color:var(--gold);">${fmtMoney(totalHaber)}</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Balance</div>
+      <div class="stat-val" style="color:${balanced ? 'var(--accent)' : 'var(--danger)'};">${balanced ? '✓ Cuadrado' : '✗ Descuadrado'}</div>
+    </div>
+  `;
+}
+
+function searchDiario(q) {
+  const fecha = document.getElementById('filter-fecha').value;
+  let filtered = diarioData.filter(r => {
+    const matchQ = !q || r.cuenta.toLowerCase().includes(q.toLowerCase()) || (r.debe && r.debe.includes(q)) || (r.haber && r.haber.includes(q));
+    const matchF = !fecha || r.fecha === fecha;
+    return matchQ && matchF;
+  });
+  renderDiario(filtered);
+}
+
+function deleteAsiento(i) {
+  if (confirm('¿Eliminar este asiento?')) {
+    diarioData.splice(i, 1);
+    recalcAll();
+    showToast('🗑 Asiento eliminado');
+  }
+}
+
+function filterDiario() {
+  document.getElementById('filter-fecha').focus();
+}
+
+// ===== RENDER BALANZA =====
+function renderBalanza(ledger) {
+  const tbody = document.getElementById('balanza-body');
+  const accounts = Object.keys(ledger).sort((a, b) => {
+    const order = {'Activo':0,'Contra-Activo':1,'Pasivo':2,'Capital':3,'Ingreso':4,'Contra-Ingreso':5,'Costo':6,'Contra-Costo':7,'Gasto':8};
+    const tA = CATALOGO[a] ? order[CATALOGO[a].tipo] || 9 : 9;
+    const tB = CATALOGO[b] ? order[CATALOGO[b].tipo] || 9 : 9;
+    return tA - tB;
+  });
+  
+  let sumMovD = 0, sumMovA = 0, sumSalD = 0, sumSalA = 0;
+  
+  tbody.innerHTML = accounts.map((acct, i) => {
+    const d = ledger[acct];
+    const info = CATALOGO[acct];
+    const tipoLabel = info ? info.tipo : 'Otro';
+    const tipoClass = info ? 
+      (info.tipo === 'Activo' || info.tipo === 'Contra-Activo' ? 'badge-green' : 
+       info.tipo === 'Pasivo' || info.tipo === 'Capital' ? 'badge-red' : 
+       info.tipo === 'Ingreso' || info.tipo === 'Contra-Ingreso' ? 'badge-blue' : 'badge-orange') : 'badge-blue';
+    
+    sumMovD += d.totalDebe;
+    sumMovA += d.totalHaber;
+    sumSalD += d.saldoD;
+    sumSalA += d.saldoA;
+    
+    return `
+    <tr>
+      <td class="td-muted">${i+1}</td>
+      <td class="td-label">${acct} <span class="badge ${tipoClass}" style="margin-left:6px;">${tipoLabel}</span></td>
+      <td class="${d.totalDebe > 0 ? 'td-green' : 'td-muted'}">${fmtMoney(d.totalDebe)}</td>
+      <td class="${d.totalHaber > 0 ? 'td-red' : 'td-muted'}">${fmtMoney(d.totalHaber)}</td>
+      <td class="${d.saldoD > 0 ? 'td-green td-bold' : 'td-muted'}">${fmtMoney(d.saldoD)}</td>
+      <td class="${d.saldoA > 0 ? 'td-red td-bold' : 'td-muted'}">${fmtMoney(d.saldoA)}</td>
+    </tr>
+    `;
+  }).join('') + `
+    <tr class="total-row">
+      <td colspan="2">SUMAS IGUALES</td>
+      <td>${fmtMoney(sumMovD)}</td>
+      <td>${fmtMoney(sumMovA)}</td>
+      <td>${fmtMoney(sumSalD)}</td>
+      <td>${fmtMoney(sumSalA)}</td>
+    </tr>
+  `;
+}
+
+function updateBalanzaStats(ledger) {
+  let sumMovD = 0, sumMovA = 0, sumSalD = 0, sumSalA = 0;
+  const numCuentas = Object.keys(ledger).length;
+  for (const d of Object.values(ledger)) {
+    sumMovD += d.totalDebe;
+    sumMovA += d.totalHaber;
+    sumSalD += d.saldoD;
+    sumSalA += d.saldoA;
+  }
+  
+  document.getElementById('balanza-stats').innerHTML = `
+    <div class="stat-item">
+      <div class="stat-label">Cuentas</div>
+      <div class="stat-val" style="color:var(--accent);">${numCuentas}</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Mov. Deudor</div>
+      <div class="stat-val" style="color:var(--accent3);">${fmtMoney(sumMovD)}</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Mov. Acreedor</div>
+      <div class="stat-val" style="color:var(--gold);">${fmtMoney(sumMovA)}</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Saldo Deudor</div>
+      <div class="stat-val" style="color:var(--accent);">${fmtMoney(sumSalD)}</div>
+    </div>
+  `;
+}
+
+// ===== RENDER MAYOR =====
+function renderMayor(ledger) {
+  const grid = document.getElementById('mayor-grid');
+  const accounts = Object.keys(ledger).sort((a, b) => {
+    const order = {'Activo':0,'Contra-Activo':1,'Pasivo':2,'Capital':3,'Ingreso':4,'Contra-Ingreso':5,'Costo':6,'Contra-Costo':7,'Gasto':8};
+    const tA = CATALOGO[a] ? order[CATALOGO[a].tipo] || 9 : 9;
+    const tB = CATALOGO[b] ? order[CATALOGO[b].tipo] || 9 : 9;
+    return tA - tB;
+  });
+  
+  grid.innerHTML = accounts.map(acct => {
+    const c = ledger[acct];
+    const maxRows = Math.max(c.debeEntries.length, c.haberEntries.length, 1);
+    let entries = '';
+    for (let i = 0; i < maxRows; i++) {
+      const debeText = c.debeEntries[i] ? `${c.debeEntries[i].idx}) ${fmtMoney(c.debeEntries[i].amount)}` : '';
+      const haberText = c.haberEntries[i] ? `${c.haberEntries[i].idx}) ${fmtMoney(c.haberEntries[i].amount)}` : '';
+      entries += `<div class="mayor-entry">
+        <div class="mayor-cell">${debeText || (i === 0 && c.debeEntries.length === 0 ? '—' : '')}</div>
+        <div class="mayor-cell">${haberText || (i === 0 && c.haberEntries.length === 0 ? '—' : '')}</div>
+      </div>`;
+    }
+    
+    const hasSaldoD = c.saldoD > 0;
+    const hasSaldoA = c.saldoA > 0;
+    const isNulo = !hasSaldoD && !hasSaldoA;
+    const saldoHTML = hasSaldoD ? `<span style="color:var(--accent)">SD: ${fmtMoney(c.saldoD)}</span>` :
+                      hasSaldoA ? `<span style="color:var(--danger)">SA: ${fmtMoney(c.saldoA)}</span>` :
+                      `<span style="color:var(--accent3)">$0.00</span>`;
+    const badgeHTML = hasSaldoD ? '<span class="badge badge-green">Deudor</span>' :
+                      hasSaldoA ? '<span class="badge badge-red">Acreedor</span>' :
+                      '<span class="badge badge-blue">Nulo</span>';
+    
+    return `
+      <div class="mayor-card">
+        <div class="mayor-card-head">
+          <span class="mayor-card-name">${acct}</span>
+          ${badgeHTML}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;">
+          <div class="mayor-col-header" style="border-right:1px solid var(--border)">DEBE</div>
+          <div class="mayor-col-header">HABER</div>
+        </div>
+        ${entries}
+        <div class="mayor-totals">
+          <div class="mayor-total-item"><div class="mayor-total-label">MD</div><div style="color:var(--accent);font-size:11px;">${fmtMoney(c.totalDebe)}</div></div>
+          <div class="mayor-total-item"><div class="mayor-total-label">MA</div><div style="color:var(--danger);font-size:11px;">${fmtMoney(c.totalHaber)}</div></div>
+        </div>
+        <div class="mayor-saldo">${saldoHTML}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== RENDER ESTADO RESULTADOS =====
+function renderResultados(r) {
+  const body = document.getElementById('er-body');
+  const isLoss = r.utilidadOperacion < 0;
+  
+  body.innerHTML = `
+    <div class="er-row header"><span>INGRESOS</span></div>
+    <div class="er-row"><span>Ventas Totales</span><span style="color:var(--accent)">${fmtMoney(r.ventas)}</span></div>
+    <div class="er-row indent1"><span>(-) Devoluciones sobre ventas</span><span style="color:var(--danger)">${fmtMoney(r.devVentas)}</span></div>
+    <div class="er-row indent1"><span>(-) Descuentos sobre ventas</span><span style="color:var(--danger)">${fmtMoney(r.descVentas)}</span></div>
+    <div class="er-row indent2"><span>Total deducciones</span><span style="color:var(--danger)">${fmtMoney(r.totalDeducciones)}</span></div>
+    <div class="er-row subtotal"><span>= Ventas Netas</span><span>${fmtMoney(r.ventasNetas)}</span></div>
+
+    <div class="er-row header"><span>COSTO DE VENTAS</span></div>
+    <div class="er-row indent1"><span>Inventario Inicial</span><span style="color:var(--muted)">${fmtMoney(r.invInicial)}</span></div>
+    <div class="er-row indent1"><span>(+) Compras</span><span style="color:var(--muted)">${fmtMoney(r.compras)}</span></div>
+    <div class="er-row indent1"><span>(+) Gastos de Compra</span><span style="color:var(--muted)">${fmtMoney(r.gastosCompra)}</span></div>
+    <div class="er-row indent2"><span>Compras Totales</span><span style="color:var(--muted)">${fmtMoney(r.comprasTotales)}</span></div>
+    <div class="er-row indent2"><span>(-) Descuentos sobre compras</span><span style="color:var(--danger)">${fmtMoney(r.descCompras)}</span></div>
+    ${r.devCompras > 0 ? `<div class="er-row indent2"><span>(-) Devoluciones sobre compras</span><span style="color:var(--danger)">${fmtMoney(r.devCompras)}</span></div>` : ''}
+    <div class="er-row indent2"><span>= Compras Netas</span><span style="color:var(--muted)">${fmtMoney(r.comprasNetas)}</span></div>
+    <div class="er-row indent1"><span>Total Mercancías</span><span style="color:var(--muted)">${fmtMoney(r.totalMercancias)}</span></div>
+    <div class="er-row indent1"><span>(-) Inventario Final</span><span style="color:var(--danger)">${fmtMoney(r.invFinal)}</span></div>
+    <div class="er-row subtotal"><span>= Costo de lo Vendido</span><span>${fmtMoney(r.costoVentas)}</span></div>
+
+    <div class="er-row total"><span>✦ UTILIDAD BRUTA</span><span>${fmtMoney(r.utilidadBruta)}</span></div>
+
+    <div class="er-row header"><span>GASTOS DE OPERACIÓN</span></div>
+    <div class="er-row indent1"><span>Gastos de Venta</span><span style="color:var(--muted)">${fmtMoney(r.gastosVenta)}</span></div>
+    <div class="er-row indent1"><span>Gastos de Administración</span><span style="color:var(--muted)">${fmtMoney(r.gastosAdmin)}</span></div>
+    <div class="er-row subtotal"><span>= Total Gastos de Operación</span><span>${fmtMoney(r.totalGastosOperacion)}</span></div>
+
+    <div class="er-row ${isLoss ? 'loss' : 'total'}" style="font-size:17px;padding:16px 24px;${isLoss ? 'background:rgba(255,77,109,0.08);border:1px solid rgba(255,77,109,0.25);' : 'background:rgba(79,255,176,0.08);border:1px solid rgba(79,255,176,0.25);'}margin:8px;border-radius:10px;">
+      <span>✦ ${isLoss ? 'PÉRDIDA' : 'UTILIDAD'} DE OPERACIÓN</span><span>${isLoss ? '-' : ''}${fmtMoney(r.utilidadOperacion)}</span>
+    </div>
+  `;
+}
+
+// ===== RENDER BALANCE GENERAL =====
+function renderBalance(ledger, resultados) {
+  const body = document.getElementById('balance-body');
+  const get = (acct) => {
+    if (!ledger[acct]) return 0;
+    const info = CATALOGO[acct];
+    if (!info) return ledger[acct].saldoD;
+    if (info.nat === 'D') return ledger[acct].saldoD;
+    return ledger[acct].saldoA;
+  };
+  
+  // ACTIVO CIRCULANTE
+  const circulanteAccounts = ['Caja','Bancos','Clientes','Inventarios','Papelería y útiles','IVA Acreditable','IVA por Acreditar'];
+  let sumaCirculante = 0;
+  let circulanteRows = '';
+  circulanteAccounts.forEach(acct => {
+    const val = get(acct);
+    if (val > 0 || ledger[acct]) {
+      sumaCirculante += val;
+      circulanteRows += `<div class="balance-row indent"><span>${acct}</span><span style="color:var(--accent)">${fmtMoney(val)}</span></div>`;
+    }
+  });
+  
+  // ACTIVO NO CIRCULANTE (with depreciation)
+  const noCircAccounts = [
+    { acct: 'Terrenos', dep: null },
+    { acct: 'Edificios', dep: 'Dep. Acum. Edificios' },
+    { acct: 'Mobiliario y Equipo', dep: 'Dep. Acum. Mobiliario' },
+    { acct: 'Equipo de Cómputo', dep: 'Dep. Acum. Eq. Cómputo' },
+    { acct: 'Equipo de Transporte', dep: 'Dep. Acum. Eq. Transporte' },
+  ];
+  
+  let sumaNoCirculante = 0;
+  let noCircRows = '';
+  noCircAccounts.forEach(item => {
+    const val = get(item.acct);
+    if (val > 0 || ledger[item.acct]) {
+      noCircRows += `<div class="balance-row indent"><span>${item.acct}</span><span style="color:var(--accent)">${fmtMoney(val)}</span></div>`;
+      if (item.dep && ledger[item.dep]) {
+        const depVal = get(item.dep);
+        const neto = val - depVal;
+        sumaNoCirculante += neto;
+        noCircRows += `<div class="balance-row indent"><span style="color:var(--danger)">(-) ${item.dep}</span><span class="neg">(${fmtMoney(depVal)})</span></div>`;
+        noCircRows += `<div class="balance-row indent" style="color:var(--accent3);font-size:11px;"><span style="padding-left:8px;">Neto</span><span>${fmtMoney(neto)}</span></div>`;
+      } else {
+        sumaNoCirculante += val;
+      }
+    }
+  });
+  
+  // DIFERIDO
+  const diferidoAccounts = [
+    { acct: 'Gastos de Constitución', dep: 'Amort. Acum. Gtos. Constitución' },
+    { acct: 'Gastos de Instalación', dep: 'Amort. Acum. Gtos. Instalación' },
+    { acct: 'Rentas pagadas por anticipado', dep: null },
+  ];
+  
+  diferidoAccounts.forEach(item => {
+    const val = get(item.acct);
+    if (val > 0 || ledger[item.acct]) {
+      noCircRows += `<div class="balance-row indent"><span>${item.acct}</span><span style="color:var(--accent)">${fmtMoney(val)}</span></div>`;
+      if (item.dep && ledger[item.dep]) {
+        const depVal = get(item.dep);
+        const neto = val - depVal;
+        sumaNoCirculante += neto;
+        noCircRows += `<div class="balance-row indent"><span style="color:var(--danger)">(-) ${item.dep}</span><span class="neg">(${fmtMoney(depVal)})</span></div>`;
+        noCircRows += `<div class="balance-row indent" style="color:var(--accent3);font-size:11px;"><span style="padding-left:8px;">Neto</span><span>${fmtMoney(neto)}</span></div>`;
+      } else {
+        sumaNoCirculante += val;
+      }
+    }
+  });
+  
+  const totalActivo = sumaCirculante + sumaNoCirculante;
+  
+  // PASIVO
+  const pasivoAccounts = ['Proveedores','Acreedores Diversos','Anticipo de Clientes','IVA Trasladado','IVA por Trasladar'];
+  let sumaPasivo = 0;
+  let pasivoRows = '';
+  pasivoAccounts.forEach(acct => {
+    const val = get(acct);
+    if (val > 0 || ledger[acct]) {
+      sumaPasivo += val;
+      pasivoRows += `<div class="balance-row indent"><span>${acct}</span><span style="color:var(--danger)">${fmtMoney(val)}</span></div>`;
+    }
+  });
+  
+  // CAPITAL
+  const capitalSocial = get('Capital Social');
+  const utilidad = resultados.utilidadOperacion;
+  const sumaCapital = capitalSocial + utilidad;
+  const totalPasivoCapital = sumaPasivo + sumaCapital;
+  
+  const balanced = Math.abs(totalActivo - totalPasivoCapital) < 1;
+  
+  // Update badge
+  const badge = document.getElementById('balance-badge');
+  if (balanced) {
+    badge.className = 'badge badge-green';
+    badge.textContent = 'Ecuación Contable ✓';
+  } else {
+    badge.className = 'badge badge-red';
+    badge.textContent = 'Descuadrado ✗';
+  }
+  
+  body.innerHTML = `
+    <div class="balance-col">
+      <div class="balance-section-title">ACTIVO</div>
+      
+      <div class="balance-row section-header"><span>Activo Circulante</span></div>
+      ${circulanteRows}
+      <div class="balance-row subtotal"><span>Suma Circulante</span><span>${fmtMoney(sumaCirculante)}</span></div>
+      
+      <div class="balance-row section-header"><span>Activo No Circulante y Diferido</span></div>
+      ${noCircRows}
+      <div class="balance-row subtotal"><span>Suma No Circulante</span><span>${fmtMoney(sumaNoCirculante)}</span></div>
+      
+      <div class="balance-row total"><span>TOTAL ACTIVO</span><span>${fmtMoney(totalActivo)}</span></div>
+    </div>
+    
+    <div class="balance-col">
+      <div class="balance-section-title">PASIVO Y CAPITAL</div>
+      
+      <div class="balance-row section-header"><span>Pasivo Corto Plazo</span></div>
+      ${pasivoRows}
+      <div class="balance-row subtotal"><span>Suma Pasivo</span><span style="color:var(--danger)">${fmtMoney(sumaPasivo)}</span></div>
+      
+      <div class="balance-row section-header"><span>Capital Contable</span></div>
+      <div class="balance-row indent"><span>Capital Social</span><span style="color:var(--accent3)">${fmtMoney(capitalSocial)}</span></div>
+      <div class="balance-row indent"><span>${utilidad >= 0 ? 'Utilidad' : 'Pérdida'} del Período</span><span style="color:${utilidad >= 0 ? 'var(--accent)' : 'var(--danger)'}">${utilidad < 0 ? '-' : ''}${fmtMoney(utilidad)}</span></div>
+      <div class="balance-row subtotal" style="color:var(--accent3);"><span>Suma Capital</span><span>${fmtMoney(sumaCapital)}</span></div>
+      
+      <div class="balance-row total"><span>TOTAL PASIVO Y CAP.</span><span>${fmtMoney(totalPasivoCapital)}</span></div>
+      
+      <div style="margin-top:24px;padding:16px;background:${balanced ? 'rgba(79,255,176,0.05)' : 'rgba(255,77,109,0.05)'};border-radius:12px;border:1px solid ${balanced ? 'rgba(79,255,176,0.2)' : 'rgba(255,77,109,0.2)'};">
+        <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">Verificación Ecuación Contable</div>
+        <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;margin-bottom:6px;">
+          <span style="color:var(--muted)">ACTIVO</span>
+          <span style="color:var(--accent)">${fmtMoney(totalActivo)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;margin-bottom:6px;">
+          <span style="color:var(--muted)">PASIVO + CAPITAL</span>
+          <span style="color:var(--accent)">${fmtMoney(totalPasivoCapital)}</span>
+        </div>
+        <div style="border-top:1px solid ${balanced ? 'rgba(79,255,176,0.3)' : 'rgba(255,77,109,0.3)'};padding-top:8px;margin-top:4px;text-align:center;font-family:'DM Mono',monospace;font-size:14px;color:${balanced ? 'var(--accent)' : 'var(--danger)'};font-weight:700;">
+          ${balanced ? '✓ ECUACIÓN BALANCEADA' : '✗ ECUACIÓN NO BALANCEADA — Diferencia: ' + fmtMoney(Math.abs(totalActivo - totalPasivoCapital))}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== RENDER DASHBOARD =====
+function renderDashboard(ledger, r) {
+  const get = (acct) => {
+    if (!ledger[acct]) return 0;
+    const info = CATALOGO[acct];
+    if (!info) return ledger[acct].saldoD;
+    if (info.nat === 'D') return ledger[acct].saldoD;
+    return ledger[acct].saldoA;
+  };
+  
+  // Calculate totals for dashboard
+  let totalActivo = 0;
+  for (const [acct, data] of Object.entries(ledger)) {
+    const info = CATALOGO[acct];
+    if (info && info.tipo === 'Activo') totalActivo += data.saldoD;
+    if (info && info.tipo === 'Contra-Activo') totalActivo -= data.saldoA;
+  }
+  
+  let totalPasivo = 0;
+  for (const [acct, data] of Object.entries(ledger)) {
+    const info = CATALOGO[acct];
+    if (info && info.tipo === 'Pasivo') totalPasivo += data.saldoA;
+  }
+  
+  const capitalSocial = get('Capital Social');
+  const capitalContable = capitalSocial + r.utilidadOperacion;
+  
+  const pasivoPercent = totalActivo > 0 ? (totalPasivo / totalActivo * 100).toFixed(1) : 0;
+  const capitalPercent = totalActivo > 0 ? (capitalContable / totalActivo * 100).toFixed(1) : 0;
+  const margen = r.ventasNetas > 0 ? (r.utilidadOperacion / r.ventasNetas * 100).toFixed(1) : 0;
+  
+  // Balanza de comprobación - top accounts
+  const topAccounts = Object.entries(ledger)
+    .filter(([a, d]) => CATALOGO[a])
+    .sort((a, b) => (b[1].saldoD + b[1].saldoA) - (a[1].saldoD + a[1].saldoA))
+    .slice(0, 10);
+  
+  const content = document.getElementById('dashboard-content');
+  content.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-label">Total Activo</div>
+        <div class="kpi-value">${fmtMoney(totalActivo)}</div>
+        <div class="kpi-sub">↑ Capital + Pasivo equilibrado</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-label">Ventas Netas</div>
+        <div class="kpi-value">${fmtMoney(r.ventasNetas)}</div>
+        <div class="kpi-sub">Brutas ${fmtMoney(r.ventas)} − Dev/Desc</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-icon">⚡</div>
+        <div class="kpi-label">${r.utilidadOperacion >= 0 ? 'Utilidad Operación' : 'Pérdida Operación'}</div>
+        <div class="kpi-value">${r.utilidadOperacion < 0 ? '-' : ''}${fmtMoney(r.utilidadOperacion)}</div>
+        <div class="kpi-sub">Margen ${margen}% sobre ventas netas</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-icon">🏦</div>
+        <div class="kpi-label">Capital Social</div>
+        <div class="kpi-value">${fmtMoney(capitalSocial)}</div>
+        <div class="kpi-sub">${r.utilidadOperacion >= 0 ? '+' : ''} ${r.utilidadOperacion >= 0 ? 'Utilidad' : 'Pérdida'} ${fmtMoney(r.utilidadOperacion)}</div>
+      </div>
+    </div>
+    
+    <div class="dash-grid">
+      <!-- Estructura Financiera -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Estructura Financiera</span>
+          <span class="badge badge-green">Balanceado</span>
+        </div>
+        <div class="card-body" style="padding:24px;">
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">ACTIVO TOTAL</span>
+              <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--accent);">${fmtMoney(totalActivo)}</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">PASIVO TOTAL</span>
+              <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--danger);">${fmtMoney(totalPasivo)}</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pasivoPercent}%;background:linear-gradient(90deg,var(--danger),#ff8a5b)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">CAPITAL CONTABLE</span>
+              <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--accent3);">${fmtMoney(capitalContable)}</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${capitalPercent}%;background:linear-gradient(90deg,var(--accent3),#7aa8ff)"></div></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Ingresos vs Costos -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Ingresos vs Costos</span>
+          <span class="badge badge-blue">Q1 2026</span>
+        </div>
+        <div class="card-body" style="padding:24px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;text-align:center;">
+            <div style="background:var(--surface2);border-radius:10px;padding:16px;border:1px solid var(--border);">
+              <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Ventas Brutas</div>
+              <div style="font-family:'DM Mono',monospace;font-size:16px;color:var(--accent);">${fmtMoney(r.ventas)}</div>
+            </div>
+            <div style="background:var(--surface2);border-radius:10px;padding:16px;border:1px solid var(--border);">
+              <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Costo Vendido</div>
+              <div style="font-family:'DM Mono',monospace;font-size:16px;color:var(--danger);">${fmtMoney(r.costoVentas)}</div>
+            </div>
+            <div style="background:var(--surface2);border-radius:10px;padding:16px;border:1px solid var(--border);">
+              <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Utilidad Bruta</div>
+              <div style="font-family:'DM Mono',monospace;font-size:16px;color:var(--gold);">${fmtMoney(r.utilidadBruta)}</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:14px;background:rgba(79,255,176,0.04);border-radius:10px;border:1px solid rgba(79,255,176,0.15);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;">Gtos. Operación</div>
+                <div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--accent2);margin-top:3px;">${fmtMoney(r.totalGastosOperacion)}</div>
+              </div>
+              <div style="font-size:24px;">→</div>
+              <div>
+                <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;">${r.utilidadOperacion >= 0 ? 'Utilidad Neta' : 'Pérdida Neta'}</div>
+                <div style="font-family:'DM Mono',monospace;font-size:18px;color:${r.utilidadOperacion >= 0 ? 'var(--accent)' : 'var(--danger)'};margin-top:3px;font-weight:700;">${r.utilidadOperacion < 0 ? '-' : ''}${fmtMoney(r.utilidadOperacion)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Cuentas Principales -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Cuentas Principales (Saldos)</span>
+        <span class="badge badge-blue">Balanza de Comprobación</span>
+      </div>
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Cuenta</th>
+              <th>Tipo</th>
+              <th>Mov. Deudor</th>
+              <th>Mov. Acreedor</th>
+              <th>Saldo Deudor</th>
+              <th>Saldo Acreedor</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${topAccounts.map(([acct, d]) => {
+              const info = CATALOGO[acct];
+              const tipo = info ? info.tipo : 'Otro';
+              const badgeClass = tipo === 'Activo' ? 'badge-green' : 
+                                 tipo === 'Pasivo' || tipo === 'Capital' ? 'badge-red' :
+                                 tipo === 'Ingreso' ? 'badge-blue' : 'badge-orange';
+              return `<tr>
+                <td class="td-label">${acct}</td>
+                <td><span class="badge ${badgeClass}">${tipo}</span></td>
+                <td class="${d.totalDebe > 0 ? 'td-green' : 'td-muted'}">${fmtMoney(d.totalDebe)}</td>
+                <td class="${d.totalHaber > 0 ? 'td-red' : 'td-muted'}">${fmtMoney(d.totalHaber)}</td>
+                <td class="${d.saldoD > 0 ? 'td-green td-bold' : 'td-muted'}">${fmtMoney(d.saldoD)}</td>
+                <td class="${d.saldoA > 0 ? 'td-red td-bold' : 'td-muted'}">${fmtMoney(d.saldoA)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ===== UPDATE SIDEBAR =====
+function updateSidebar(ledger, resultados) {
+  let totalActivo = 0;
+  for (const [acct, data] of Object.entries(ledger)) {
+    const info = CATALOGO[acct];
+    if (info && info.tipo === 'Activo') totalActivo += data.saldoD;
+    if (info && info.tipo === 'Contra-Activo') totalActivo -= data.saldoA;
+  }
+  
+  document.getElementById('sidebar-activo').textContent = fmtMoneyShort(totalActivo);
+  document.getElementById('sidebar-utilidad').textContent = fmtMoneyShort(resultados.utilidadOperacion);
+}
+
+// ===== MODAL ASIENTO COMPUESTO =====
+let pendingLines = []; // lines for the new entry
+
+function openAsientoModal() {
+  pendingLines = [];
+  document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+  document.getElementById('f-cuenta').value = '';
+  document.getElementById('f-debe').value = '';
+  document.getElementById('f-haber').value = '';
+  renderPendingLines();
+  openModal('modal-asiento');
+}
+
+function addLineToEntry() {
+  const cuenta = document.getElementById('f-cuenta').value;
+  const debe = parseFloat(document.getElementById('f-debe').value) || 0;
+  const haber = parseFloat(document.getElementById('f-haber').value) || 0;
+  
+  if (!cuenta) { showToast('⚠️ Selecciona una cuenta', true); return; }
+  if (debe === 0 && haber === 0) { showToast('⚠️ Ingresa un monto en Debe o Haber', true); return; }
+  if (debe > 0 && haber > 0) { showToast('⚠️ Una línea solo puede tener Debe O Haber, no ambos', true); return; }
+  
+  pendingLines.push({ cuenta, debe, haber });
+  
+  document.getElementById('f-cuenta').value = '';
+  document.getElementById('f-debe').value = '';
+  document.getElementById('f-haber').value = '';
+  document.getElementById('f-cuenta').focus();
+  
+  renderPendingLines();
+}
+
+function removePendingLine(idx) {
+  pendingLines.splice(idx, 1);
+  renderPendingLines();
+}
+
+function renderPendingLines() {
+  const container = document.getElementById('asiento-lines-container');
+  const summary = document.getElementById('asiento-summary');
+  const btnGuardar = document.getElementById('btn-guardar-asiento');
+  
+  if (pendingLines.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:12px;font-family:\'DM Mono\',monospace;">Agrega líneas al asiento usando el formulario de arriba</div>';
+    summary.style.display = 'none';
+    btnGuardar.disabled = true;
+    return;
+  }
+  
+  let sumD = 0, sumH = 0;
+  pendingLines.forEach(l => { sumD += l.debe; sumH += l.haber; });
+  const balanced = Math.abs(sumD - sumH) < 0.01 && sumD > 0;
+  
+  container.innerHTML = `
+    <table id="asiento-lines-table">
+      <thead>
+        <tr><th>Cuenta</th><th>Debe</th><th>Haber</th><th></th></tr>
+      </thead>
+      <tbody>
+        ${pendingLines.map((l, i) => `
+          <tr>
+            <td class="td-label">${l.cuenta}</td>
+            <td class="${l.debe > 0 ? 'td-green' : 'td-muted'}">${l.debe > 0 ? fmtMoney(l.debe) : '—'}</td>
+            <td class="${l.haber > 0 ? 'td-red' : 'td-muted'}">${l.haber > 0 ? fmtMoney(l.haber) : '—'}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="removePendingLine(${i})">✕</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  
+  summary.style.display = 'flex';
+  document.getElementById('sum-debe').textContent = fmtMoney(sumD);
+  document.getElementById('sum-haber').textContent = fmtMoney(sumH);
+  document.getElementById('balance-status').innerHTML = balanced ? 
+    '<span class="balanced">✓ Balanceado</span>' : 
+    `<span class="unbalanced">✗ Diferencia: ${fmtMoney(Math.abs(sumD - sumH))}</span>`;
+  
+  btnGuardar.disabled = !balanced;
+}
+
+function saveFullEntry() {
+  let sumD = 0, sumH = 0;
+  pendingLines.forEach(l => { sumD += l.debe; sumH += l.haber; });
+  
+  if (Math.abs(sumD - sumH) > 0.01) {
+    showToast('⚠️ El asiento debe estar balanceado (Debe = Haber)', true);
+    return;
+  }
+  
+  const fecha = document.getElementById('f-fecha').value;
+  if (!fecha) { showToast('⚠️ Selecciona una fecha', true); return; }
+  
+  pendingLines.forEach(l => {
+    diarioData.push({
+      fecha,
+      cuenta: l.cuenta,
+      parcial: '',
+      debe: l.debe > 0 ? fmtMoney(l.debe) : '',
+      haber: l.haber > 0 ? fmtMoney(l.haber) : ''
+    });
+  });
+  
+  closeModal('modal-asiento');
+  recalcAll();
+  showToast(`✅ Asiento con ${pendingLines.length} líneas registrado correctamente`);
+  pendingLines = [];
+}
+
+// Populate account select in modal
+function populateAccountSelect() {
+  const select = document.getElementById('f-cuenta');
+  select.innerHTML = '<option value="">— Seleccionar —</option>';
+  const groups = {};
+  for (const [acct, info] of Object.entries(CATALOGO)) {
+    if (!groups[info.tipo]) groups[info.tipo] = [];
+    groups[info.tipo].push(acct);
+  }
+  for (const [tipo, accounts] of Object.entries(groups)) {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = tipo;
+    accounts.forEach(acct => {
+      const opt = document.createElement('option');
+      opt.value = acct;
+      opt.textContent = acct;
+      optgroup.appendChild(opt);
+    });
+    select.appendChild(optgroup);
+  }
+}
+
+// ===== MODAL =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+// ===== TOAST =====
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.style.borderColor = isError ? 'var(--danger)' : 'var(--accent)';
+  t.style.color = isError ? 'var(--danger)' : 'var(--accent)';
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ===== EXPORT CSV =====
+function exportCSV() {
+  const rows = [['Fecha','Cuenta','Parcial','Debe','Haber']];
+  diarioData.forEach(r => rows.push([r.fecha, r.cuenta, r.parcial, r.debe, r.haber]));
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'ATHLEX_LibroDiario.csv'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ CSV exportado correctamente');
+}
+
+// ===== PRINT =====
+function printPage() {
+  window.print();
+}
+
+// ===== INIT =====
+populateAccountSelect();
+recalcAll();
+</script>
+</body>
+</html>
